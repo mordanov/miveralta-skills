@@ -1,0 +1,54 @@
+# Shared VPS parameters (D-32). Names and paths only. Never put a secret value, a real host or an IP here.
+# Copy to infrastructure.yaml (ignored by Git) and adjust. Skills and templates read this file.
+vps:
+  host_secret: VPS_HOST                 # GitHub secret that holds the host name
+  user_secret: VPS_USER
+  port_secret: VPS_PORT                 # default 22 when the secret is empty
+  ssh_key_secret: VPS_SSH_KEY
+  known_hosts_secret: VPS_KNOWN_HOSTS   # pinned host key; never use ssh-keyscan inside a workflow
+  web_folders_dir_secret: VPS_WEB_FOLDERS_DIR
+  deploy_user: deploy
+  web_folders_dir: /home/deploy/web-folders   # default when the secret is not used
+
+github:
+  environment: production               # GitHub Environment used by deploy jobs
+  secrets:
+    - VPS_HOST
+    - VPS_USER
+    - VPS_PORT
+    - VPS_SSH_KEY
+    - VPS_KNOWN_HOSTS
+    - VPS_WEB_FOLDERS_DIR
+
+registry:
+  host: ghcr.io
+  namespace: ghcr.io/<owner>            # replace <owner> with the GitHub user or organization
+  image_tag_pattern: "sha-<full commit sha>"
+
+infra_repo:
+  name: web-folders
+  compose_project_path: /home/deploy/web-folders   # directory with docker-compose.yaml and .env
+  manifest_file: sites.yaml             # sites: (public) and workers: (bots, no domain)
+  image_tag_variable: "<APP>_IMAGE_TAG" # <APP> is the UPPER_SNAKE prefix of the application
+  nginx_templates_dir: nginx/templates  # <id>-http, <id>-http-redirect, <id>-https .conf.template
+  domain_variables:
+    primary: "<APP>_PRIMARY_DOMAIN"
+    server_names: "<APP>_SERVER_NAMES"
+
+postgres:
+  service_host: recipes-db              # historic name of the shared cluster host (see infra repo)
+  major_version: 18                     # keep local compose and CI equal to this
+  per_app:
+    database: "<app>"                   # snake case
+    role: "<app>_user"
+    variables: ["<APP>_POSTGRES_DB", "<APP>_POSTGRES_USER", "<APP>_POSTGRES_PASSWORD"]
+
+nginx:
+  service_name: nginx
+  certbot_service_name: certbot
+  certbot_webroot: /var/www/certbot
+  certificates_dir: /etc/letsencrypt/live   # <primary domain>/fullchain.pem and privkey.pem
+  resolver: 127.0.0.11                  # Docker DNS, used for dynamic upstreams
+
+health:
+  default_path: /health

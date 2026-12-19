@@ -1,0 +1,10 @@
+{
+  "cmd.start": "Start the bot",
+  "cmd.language": "Choose a language",
+  "start.greeting": "Hello, {name}! This is __APP_NAME__.",
+  "language.prompt": "Choose a language:",
+  "language.changed": "Language changed.",
+  "language.name.en": "English",
+  "language.name.ru": "Russian",
+  "error.generic": "Something went wrong. Please try again later."
+}

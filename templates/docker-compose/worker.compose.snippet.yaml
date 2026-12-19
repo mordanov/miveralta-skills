@@ -1,0 +1,21 @@
+# Reference: a Telegram bot or other worker with no HTTP surface, for the shared infra repository.
+# Register it under `workers:` in sites.yaml. It has no domain, no nginx template and no published ports.
+services:
+  <worker>:
+    image: ghcr.io/<owner>/<worker>:${<WORKER>_IMAGE_TAG:?set <WORKER>_IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      TELEGRAM_BOT_TOKEN: ${<WORKER>_TELEGRAM_BOT_TOKEN:?set <WORKER>_TELEGRAM_BOT_TOKEN}
+      ALLOWED_USER_IDS: ${<WORKER>_ALLOWED_USER_IDS:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    # The image HEALTHCHECK reads the heartbeat file. Run one poller per token (D-60).

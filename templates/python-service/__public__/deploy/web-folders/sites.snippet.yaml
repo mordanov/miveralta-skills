@@ -1,0 +1,14 @@
+# Add to the `sites:` list in the infra sites.yaml.
+# The id is also the file prefix of the nginx templates.
+- id: __APP_SLUG__
+  priority: 100  # choose a free number; lower renders first
+  cert_label: __APP_NAME__
+  domain:  # [public]
+    primary_var: __APP_PREFIX___PRIMARY_DOMAIN  # [public]
+    server_names_var: __APP_PREFIX___SERVER_NAMES  # [public]
+  db:  # [db]
+    db_var: __APP_PREFIX___POSTGRES_DB  # [db]
+    user_var: __APP_PREFIX___POSTGRES_USER  # [db]
+    password_var: __APP_PREFIX___POSTGRES_PASSWORD  # [db]
+  health_path: /health
+  compose_services: [__APP_NAME__]

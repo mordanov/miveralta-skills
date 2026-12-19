@@ -1,0 +1,38 @@
+# Add to the infra docker-compose.yaml. Required variables in the infra .env (names only):
+#   __APP_PREFIX___IMAGE_TAG                     set by the deploy script to sha-<commit>
+#   __APP_PREFIX___TELEGRAM_BOT_TOKEN            required
+#   __APP_PREFIX___ALLOWED_USER_IDS              comma separated ids; empty denies everyone
+#   __APP_PREFIX___POSTGRES_DB / _USER / _PASSWORD   required; the infra repo creates the role and database  # [db]
+services:
+  __APP_NAME__:
+    image: ghcr.io/<owner>/__APP_NAME__:${__APP_PREFIX___IMAGE_TAG:?set __APP_PREFIX___IMAGE_TAG}
+    restart: unless-stopped
+    environment: &__APP_SLUG___env
+      ENVIRONMENT: production
+      TELEGRAM_BOT_TOKEN: ${__APP_PREFIX___TELEGRAM_BOT_TOKEN:?set __APP_PREFIX___TELEGRAM_BOT_TOKEN}
+      ALLOWED_USER_IDS: ${__APP_PREFIX___ALLOWED_USER_IDS:-}
+      DATABASE_URL: postgresql+asyncpg://${__APP_PREFIX___POSTGRES_USER:?}:${__APP_PREFIX___POSTGRES_PASSWORD:?}@recipes-db:5432/${__APP_PREFIX___POSTGRES_DB:?}  # [db]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    depends_on:  # [db]
+      recipes-db:  # [db]
+        condition: service_healthy  # [db]
+      __APP_NAME__-migrate:  # [db]
+        condition: service_completed_successfully  # [db]
+
+  __APP_NAME__-migrate:  # [db]
+    image: ghcr.io/<owner>/__APP_NAME__:${__APP_PREFIX___IMAGE_TAG:?set __APP_PREFIX___IMAGE_TAG}  # [db]
+    command: ["alembic", "upgrade", "head"]  # [db]
+    restart: "no"  # [db]
+    environment: *__APP_SLUG___env  # [db]
+    depends_on:  # [db]
+      recipes-db:  # [db]
+        condition: service_healthy  # [db]

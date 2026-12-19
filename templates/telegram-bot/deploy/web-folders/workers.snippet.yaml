@@ -1,0 +1,7 @@
+# Add to the `workers:` list in the infra sites.yaml. Workers have no domain and no nginx.
+- id: __APP_NAME__
+  db:  # [db]
+    db_var: __APP_PREFIX___POSTGRES_DB  # [db]
+    user_var: __APP_PREFIX___POSTGRES_USER  # [db]
+    password_var: __APP_PREFIX___POSTGRES_PASSWORD  # [db]
+  compose_services: [__APP_NAME__]

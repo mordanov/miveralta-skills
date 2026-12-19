@@ -1,0 +1,9 @@
+# Development only. Loaded automatically by `docker compose up`. Never copy to production.
+services:
+  bot:
+    environment:
+      ENVIRONMENT: development
+      LOG_LEVEL: DEBUG
+  db:  # [db]
+    ports:  # [db]
+      - "127.0.0.1:5432:5432"  # [db]

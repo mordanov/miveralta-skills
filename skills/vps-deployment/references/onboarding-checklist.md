@@ -1,0 +1,28 @@
+# New-app onboarding checklist (infra repo)
+
+Names and paths come from `<platform>/config/infrastructure.yaml`. Add only new entries. Never edit another app's entries.
+
+## In the app repository
+- [ ] `ci-cd.yml` deploy job uses secrets `VPS_HOST`, `VPS_USER`, `VPS_PORT`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_WEB_FOLDERS_DIR` and environment `production`.
+- [ ] Image pushed as `sha-<full sha>`.
+- [ ] `deploy/web-folders/` holds the compose snippet, optional sites snippet and nginx templates.
+- [ ] `.env.example` lists names only.
+
+## In the infra repository (new entries only)
+- [ ] Compose service `<app>` with `image: ...:${<APP>_IMAGE_TAG:?}`, `restart: unless-stopped`, healthcheck, `expose` (no `ports`), log rotation.
+- [ ] Env mapping `<APP>_X` -> `X` inside the service. Prefix is unique across the shared `.env`.
+- [ ] Optional `<app>-migrate` one-shot service, `service_completed_successfully`.
+- [ ] Optional database: `<app>` / `<app>_user`, variables `<APP>_POSTGRES_*`. Not superuser, no CREATEDB.
+- [ ] Optional public site: `sites.yaml` entry, templates `<id>-http`, `<id>-http-redirect`, `<id>-https`.
+- [ ] `<APP>_*` values added to the VPS `.env` by the user (mode 0600). Not by this skill, not in chat.
+
+## Before the first deploy
+- [ ] `docker compose config -q` passes in the infra repo.
+- [ ] `nginx -t` passes (public apps).
+- [ ] DNS for the domain points to the VPS (public apps); certificate issued with the infra script.
+
+## After deploy
+- [ ] Health endpoint OK. Container `healthy`.
+- [ ] Previous image tag recorded for rollback.
+- [ ] Other apps still running (`docker compose ps`, read-only).
+- [ ] Deployment guide updated (`docs/deployment-administration-guide.md`).

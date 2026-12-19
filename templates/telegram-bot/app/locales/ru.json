@@ -1,0 +1,10 @@
+{
+  "cmd.start": "Запустить бота",
+  "cmd.language": "Выбрать язык",
+  "start.greeting": "Привет, {name}! Это __APP_NAME__.",
+  "language.prompt": "Выберите язык:",
+  "language.changed": "Язык изменён.",
+  "language.name.en": "Английский",
+  "language.name.ru": "Русский",
+  "error.generic": "Что-то пошло не так. Попробуйте позже."
+}

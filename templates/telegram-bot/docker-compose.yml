@@ -1,0 +1,62 @@
+# Local development and standalone mode (D-29). Shared VPS mode: see deploy/web-folders/.
+# Run exactly one poller per bot token (D-60).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  bot:
+    build: .
+    image: __APP_NAME__:local
+    restart: unless-stopped
+    environment: &bot-env
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN in .env}
+      ALLOWED_USER_IDS: ${ALLOWED_USER_IDS:-}
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-en}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+asyncpg://__APP_SLUG__:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/__APP_SLUG__  # [db]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    logging: *logging
+    depends_on:  # [db]
+      db:  # [db]
+        condition: service_healthy  # [db]
+      migrate:  # [db]
+        condition: service_completed_successfully  # [db]
+
+  migrate:  # [db]
+    image: __APP_NAME__:local  # [db]
+    command: ["alembic", "upgrade", "head"]  # [db]
+    restart: "no"  # [db]
+    environment: *bot-env  # [db]
+    depends_on:  # [db]
+      db:  # [db]
+        condition: service_healthy  # [db]
+    logging: *logging  # [db]
+
+  db:  # [db]
+    image: postgres:18  # [db]
+    restart: unless-stopped  # [db]
+    environment:  # [db]
+      POSTGRES_DB: __APP_SLUG__  # [db]
+      POSTGRES_USER: __APP_SLUG__  # [db]
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}  # [db]
+    volumes:  # [db]
+      - db_data:/var/lib/postgresql  # [db]
+    healthcheck:  # [db]
+      test: ["CMD-SHELL", "pg_isready -U __APP_SLUG__ -d __APP_SLUG__"]  # [db]
+      interval: 10s  # [db]
+      timeout: 5s  # [db]
+      retries: 5  # [db]
+    logging: *logging  # [db]
+
+volumes:  # [db]
+  db_data:  # [db]

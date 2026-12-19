@@ -1,0 +1,67 @@
+# Local development and standalone mode (D-29). Shared VPS mode: see deploy/web-folders/.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build: .
+    image: __APP_NAME__:local
+    restart: unless-stopped
+    environment: &app-env
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+asyncpg://__APP_SLUG__:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/__APP_SLUG__  # [db]
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    logging: *logging
+    depends_on:  # [db]
+      db:  # [db]
+        condition: service_healthy  # [db]
+      migrate:  # [db]
+        condition: service_completed_successfully  # [db]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  migrate:  # [db]
+    image: __APP_NAME__:local  # [db]
+    command: ["alembic", "upgrade", "head"]  # [db]
+    restart: "no"  # [db]
+    environment: *app-env  # [db]
+    depends_on:  # [db]
+      db:  # [db]
+        condition: service_healthy  # [db]
+    logging: *logging  # [db]
+
+  db:  # [db]
+    image: postgres:18  # [db]
+    restart: unless-stopped  # [db]
+    environment:  # [db]
+      POSTGRES_DB: __APP_SLUG__  # [db]
+      POSTGRES_USER: __APP_SLUG__  # [db]
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}  # [db]
+    volumes:  # [db]
+      - db_data:/var/lib/postgresql  # [db]
+    healthcheck:  # [db]
+      test: ["CMD-SHELL", "pg_isready -U __APP_SLUG__ -d __APP_SLUG__"]  # [db]
+      interval: 10s  # [db]
+      timeout: 5s  # [db]
+      retries: 5  # [db]
+    logging: *logging  # [db]
+
+volumes:  # [db]
+  db_data:  # [db]

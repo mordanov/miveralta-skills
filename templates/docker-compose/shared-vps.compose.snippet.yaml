@@ -1,0 +1,44 @@
+# Reference: app service for the shared infra repository (web-folders). Add NEW services only (D-31).
+# Infra .env variables (names only): <APP>_IMAGE_TAG, <APP>_SECRET_KEY,
+# <APP>_POSTGRES_DB, <APP>_POSTGRES_USER, <APP>_POSTGRES_PASSWORD.
+# Host name of the shared PostgreSQL: see config/infrastructure.example.yaml (postgres.service_host).
+services:
+  <app>:
+    image: ghcr.io/<owner>/<app>:${<APP>_IMAGE_TAG:?set <APP>_IMAGE_TAG}
+    restart: unless-stopped
+    environment: &<app>_env
+      ENVIRONMENT: production
+      SECRET_KEY: ${<APP>_SECRET_KEY:?set <APP>_SECRET_KEY}
+      DATABASE_URL: postgresql+asyncpg://${<APP>_POSTGRES_USER:?}:${<APP>_POSTGRES_PASSWORD:?}@recipes-db:5432/${<APP>_POSTGRES_DB:?}
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    depends_on:
+      recipes-db:
+        condition: service_healthy
+      <app>-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  <app>-migrate:
+    image: ghcr.io/<owner>/<app>:${<APP>_IMAGE_TAG:?set <APP>_IMAGE_TAG}
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment: *<app>_env
+    depends_on:
+      recipes-db:
+        condition: service_healthy
