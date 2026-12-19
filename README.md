@@ -40,3 +40,25 @@ bash, python3 with PyYAML, perl, git. For generated projects: uv, Docker. Option
 4. Frontend conventions are out of scope (D-74).
 
 More: [usage guide](docs/usage-guide.md), [architecture](docs/architecture.md), [scenarios](docs/scenarios.md), [decision log](docs/decision-log.md).
+
+## Start a new project from a `spec.md` and an empty git repository
+
+Assumption: the platform is cloned at `~/code/miveralta-skills` and the empty repository is at `~/code/my-app`. Adjust both paths.
+
+1. Install the Skills once: `~/code/miveralta-skills/scripts/install-skills.sh`.
+2. Put `spec.md` in the empty repository. Do not commit it yet.
+3. Scaffold into the repository. The scaffold refuses a non-empty target, and `.git` counts. Scaffold into a temporary directory, then copy:
+
+   ```bash
+   P=~/code/miveralta-skills
+   bash $P/scripts/scaffold.sh python-service /tmp/my-app --name my-app --description "One line" [--db] [--public --domain app.example.com]
+   # use telegram-bot instead of python-service for a bot
+   rsync -a --ignore-existing /tmp/my-app/ ~/code/my-app/ && rm -rf /tmp/my-app
+   ```
+
+4. Install dependencies and run the checks: `cd ~/code/my-app && uv lock && uv sync && ./scripts/check.sh`.
+5. Open Claude Code in `~/code/my-app` and say: "Read spec.md and implement it following CLAUDE.md. Start with a plan." The `python-development`, `postgres-integration` and `telegram-bot-development` Skills apply by topic.
+6. Fill in `docs/` (user guide, deployment guide, contribution guide). Run `~/code/miveralta-skills/scripts/validate-docs.sh ~/code/my-app`.
+7. Commit: `git add -A && git commit -m "feat: scaffold my-app"`. Set the GitHub secrets listed in `.github/` and `config/infrastructure.example.yaml` before the first push to `main`, because `main` deploys.
+
+Shortcut: open Claude Code in the platform repository and say "bootstrap a new project from ~/code/my-app/spec.md". The `project-bootstrap` Skill asks the questions and runs these steps.
