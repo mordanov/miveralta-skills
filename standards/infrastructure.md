@@ -69,16 +69,29 @@ infra_repo:
 mode: shared-vps   # or: standalone
 ```
 
-`sites.yaml` entry (shape from web-folders, values are placeholders):
+`sites.yaml` entry (shape from web-folders, values are placeholders). A public app goes under `sites:`, an app with no domain (bot, worker, internal API) under `workers:` with no `domain` block:
 
 ```yaml
-- id: myapp
-  domain: myapp.example.com
-  upstream: myapp:8000
-  db:
-    name: myapp
-    user: myapp_user
+sites:
+  - id: myapp
+    priority: 200
+    cert_label: myapp
+    domain:
+      primary_var: MYAPP_PRIMARY_DOMAIN
+      server_names_var: MYAPP_SERVER_NAMES
+    db:
+      db_var: MYAPP_POSTGRES_DB
+      user_var: MYAPP_POSTGRES_USER
+      password_var: MYAPP_POSTGRES_PASSWORD
+    health_path: /health
+    compose_services: [myapp-migrate, myapp]
+workers:
+  - id: mybot
+    db: {db_var: MYBOT_POSTGRES_DB, user_var: MYBOT_POSTGRES_USER, password_var: MYBOT_POSTGRES_PASSWORD}
+    compose_services: [mybot]
 ```
+
+The database variables also go into the `environment:` of `recipes-db` and `db-password-sync`. `db-password-sync` creates the role and database from `sites.yaml`. Every `${VAR:?}` needs a placeholder line in the infra CI step `Validate docker-compose`.
 
 HTTPS template excerpt:
 

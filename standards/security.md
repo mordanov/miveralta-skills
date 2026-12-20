@@ -12,7 +12,7 @@ Applies to all code, configuration, CI and compose files. This file is the only 
 
 - `SEC-M01 [D-42]` No secret value MUST be committed. `.gitignore` MUST contain `.env`, `.env.*` (with `!.env.example`), `*.pem`, `*.key`, `*.keystore`, `*.jks`, `credentials.json` and `*.session`.
 - `SEC-M02 [D-42]` A leaked secret MUST be rotated. Removal from git history is not enough.
-- `SEC-M03 [D-43]` Production secrets MUST live in the VPS `.env` (mode 0600, owner `deploy`) or in GitHub Secrets. Compose MUST require them with `${VAR:?}` (see `DOCKER-M09`).
+- `SEC-M03 [D-43]` Production secrets MUST live in the VPS `.env` (mode 0600, owner `deploy`) or in GitHub Secrets. Compose MUST require them with `${VAR:?}` and MUST NOT give them a default value, including database passwords (see `DOCKER-M09`).
 - `SEC-M04 [D-43]` No secret MUST pass through `VITE_*` variables or Docker build args. Browser-side keys (maps) are public and MUST be referrer restricted.
 - `SEC-M05 [D-44]` Passwords MUST use argon2id (preferred) or bcrypt.
 - `SEC-M06 [D-44]` Secret comparison MUST use `secrets.compare_digest`.

@@ -1,6 +1,6 @@
 # Reference: app service for the shared infra repository (web-folders). Add NEW services only (D-31).
 # Infra .env variables (names only): <APP>_IMAGE_TAG, <APP>_SECRET_KEY,
-# <APP>_POSTGRES_DB, <APP>_POSTGRES_USER, <APP>_POSTGRES_PASSWORD.
+# <APP>_POSTGRES_DB, <APP>_POSTGRES_USER, <APP>_POSTGRES_PASSWORD (the password has no default).
 # Host name of the shared PostgreSQL: see config/infrastructure.example.yaml (postgres.service_host).
 services:
   <app>:
@@ -25,6 +25,8 @@ services:
     depends_on:
       recipes-db:
         condition: service_healthy
+      db-password-sync:
+        condition: service_completed_successfully
       <app>-migrate:
         condition: service_completed_successfully
     healthcheck:
@@ -42,3 +44,5 @@ services:
     depends_on:
       recipes-db:
         condition: service_healthy
+      db-password-sync:
+        condition: service_completed_successfully

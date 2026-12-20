@@ -2,7 +2,7 @@
 #   __APP_PREFIX___IMAGE_TAG                     set by the deploy script to sha-<commit>
 #   __APP_PREFIX___TELEGRAM_BOT_TOKEN            required
 #   __APP_PREFIX___ALLOWED_USER_IDS              comma separated ids; empty denies everyone
-#   __APP_PREFIX___POSTGRES_DB / _USER / _PASSWORD   required; the infra repo creates the role and database  # [db]
+#   __APP_PREFIX___POSTGRES_DB / _USER / _PASSWORD   required, the password has no default; db-password-sync creates the role and database  # [db]
 services:
   __APP_NAME__:
     image: ghcr.io/<owner>/__APP_NAME__:${__APP_PREFIX___IMAGE_TAG:?set __APP_PREFIX___IMAGE_TAG}
@@ -25,6 +25,8 @@ services:
     depends_on:  # [db]
       recipes-db:  # [db]
         condition: service_healthy  # [db]
+      db-password-sync:  # [db]
+        condition: service_completed_successfully  # [db]
       __APP_NAME__-migrate:  # [db]
         condition: service_completed_successfully  # [db]
 
@@ -36,3 +38,5 @@ services:
     depends_on:  # [db]
       recipes-db:  # [db]
         condition: service_healthy  # [db]
+      db-password-sync:  # [db]
+        condition: service_completed_successfully  # [db]

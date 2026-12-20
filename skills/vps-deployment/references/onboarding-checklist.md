@@ -12,12 +12,17 @@ Names and paths come from `<platform>/config/infrastructure.yaml`. Add only new 
 - [ ] Compose service `<app>` with `image: ...:${<APP>_IMAGE_TAG:?}`, `restart: unless-stopped`, healthcheck, `expose` (no `ports`), log rotation.
 - [ ] Env mapping `<APP>_X` -> `X` inside the service. Prefix is unique across the shared `.env`.
 - [ ] Optional `<app>-migrate` one-shot service, `service_completed_successfully`.
+- [ ] Compose edit is additive only: new services in `services:`; `<APP>_POSTGRES_*` in `recipes-db` and `db-password-sync`.
+- [ ] No secret or password has a default value (`${VAR:?}` only), including `<APP>_POSTGRES_PASSWORD`.
+- [ ] `sites.yaml` entry (`workers:` when there is no public domain) so `db-password-sync` creates the role and database.
+- [ ] Infra `.github/workflows/deploy-vps.yml`: one placeholder line per `${VAR:?}` (including `<APP>_IMAGE_TAG`).
+- [ ] `.env.example` in the infra repo lists the new names; the VPS `.env` has all `${VAR:?}` values before merge.
 - [ ] Optional database: `<app>` / `<app>_user`, variables `<APP>_POSTGRES_*`. Not superuser, no CREATEDB.
 - [ ] Optional public site: `sites.yaml` entry, templates `<id>-http`, `<id>-http-redirect`, `<id>-https`.
 - [ ] `<APP>_*` values added to the VPS `.env` by the user (mode 0600). Not by this skill, not in chat.
 
 ## Before the first deploy
-- [ ] `docker compose config -q` passes in the infra repo.
+- [ ] `docker compose config -q` passes in the infra repo (temporary env file with dummy values, not the real `.env`).
 - [ ] `nginx -t` passes (public apps).
 - [ ] DNS for the domain points to the VPS (public apps); certificate issued with the infra script.
 

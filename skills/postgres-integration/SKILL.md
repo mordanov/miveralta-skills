@@ -26,7 +26,7 @@ Rules: `<platform>/standards/database.md`. Backup commands: `references/backup-r
 5. No `create_all`, no startup DDL, no `ALTER TABLE ... IF NOT EXISTS` in code (D-17).
 6. Run migrations as a one-shot `<app>-migrate` compose service gated with `service_completed_successfully`, or an advisory lock when a single container exists. Never inside the app `CMD` (D-19).
 7. Health: `/health/live` has no dependency; `/health/ready` checks the database (D-22).
-8. Provisioning: the infra repo creates database and role (D-20, see `<platform>/standards/infrastructure.md`). Variables `<APP>_POSTGRES_DB`, `<APP>_POSTGRES_USER`, `<APP>_POSTGRES_PASSWORD`. Role is not superuser, no CREATEDB. Do not publish the database port in production (D-26).
+8. Provisioning: the infra repo creates database and role (D-20, see `<platform>/standards/infrastructure.md`; the `vps-deployment` skill has the compose steps). Variables `<APP>_POSTGRES_DB`, `<APP>_POSTGRES_USER`, `<APP>_POSTGRES_PASSWORD`; the password has no default. Role is not superuser, no CREATEDB. Do not publish the database port in production (D-26).
 9. Tests: real PostgreSQL, `_test` database guard, migration tests (D-12, D-14).
 10. Backup: document `pg_dump -Fc` and `pg_restore`; test a restore once (D-23). A schedule is an open item unless the infra provides one.
 

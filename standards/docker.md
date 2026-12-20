@@ -18,7 +18,7 @@ Applies to every Dockerfile and compose file in app repositories. This file is t
 - `DOCKER-M06 [D-24]` `.dockerignore` MUST be an allow-list (exclude all, then include what the build needs).
 - `DOCKER-M07 [D-25]` Every long-running service MUST have a `HEALTHCHECK` or compose `healthcheck` that does not need `curl`. Web services use a Python `urllib` call. Bots use a heartbeat file check.
 - `DOCKER-M08 [D-26]` Compose files MUST NOT have a `version:` key. Services MUST set `restart: unless-stopped`, use `depends_on` with `condition: service_healthy`, and use named volumes.
-- `DOCKER-M09 [D-26]` Secrets in compose MUST use `${VAR:?message}`. They MUST NOT have `change-me` defaults.
+- `DOCKER-M09 [D-26]` Secrets in compose MUST use `${VAR:?message}`. They MUST NOT have `change-me` or any other default, including database passwords. Only non-secret values (database name, user, log level) may have defaults.
 - `DOCKER-M10 [D-26]` Services behind a proxy MUST use `expose`, not `ports`. Production compose MUST NOT publish database ports. See also `SEC-M15`.
 - `DOCKER-M11 [D-26]` Services MUST have log rotation (`json-file` with `max-size` and `max-file`).
 - `DOCKER-M12 [D-28]` Deploy and maintenance scripts MUST NOT run `docker compose down -v`, `docker volume prune` or `docker system prune --volumes`. They MUST NOT restart services other than the target app.

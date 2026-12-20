@@ -21,7 +21,7 @@ These files are references. `scripts/scaffold.sh` does not copy them. Copy and a
 ## PostgreSQL provisioning notes
 
 - Standalone mode: the `postgres` image creates the database and role from `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` on first start only.
-- Shared mode: the infra repository creates one role and one database per app. The role is not a superuser and has no CREATEDB (D-20). Do not create roles from the app.
+- Shared mode: the infra repository creates one role and one database per app (`db-password-sync` reads the `db:` block of `sites.yaml`; app services depend on it with `service_completed_successfully`). The role is not a superuser and has no CREATEDB (D-20). Do not create roles from the app.
 - Keep the PostgreSQL major version equal to production in local compose and CI (D-21).
 - PostgreSQL 18 images store data under `/var/lib/postgresql`. Mount the parent directory, as the infra repository does.
 

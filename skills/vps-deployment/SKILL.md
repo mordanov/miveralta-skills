@@ -21,6 +21,13 @@ Rules: `<platform>/standards/infrastructure.md`, `cicd.md`, `security.md`. Confi
 ## Procedure
 1. Read `<platform>/config/infrastructure.yaml`. Use only names and paths from it.
 2. Prepare the infra-repo change as NEW files or NEW entries only (D-31): compose service block with `<APP>_` prefixed variables mapped to plain names (D-07), `<APP>_IMAGE_TAG` (D-38), optional migrate service (D-19), optional `sites.yaml` + nginx templates, optional database block (D-20). Source files are in the project's `deploy/web-folders/`.
+2a. Apply the compose change to the infra repo when the user has it locally. Follow the infra repo's own `documentation/onboarding.md` (and read the other files in its `documentation/`) first; it is the owner of the procedure. The first deploy fails with `no such service: <app>-migrate` while the services are missing from the VPS `docker-compose.yaml`. Add only; never edit another app's lines:
+   - Services go into the `services:` block with the real image owner (no `<owner>` placeholder). There is no placement rule.
+   - Database: `<APP>_POSTGRES_DB/_USER/_PASSWORD` in BOTH `recipes-db` and `db-password-sync` environments (name and user may have `:-` defaults; the password has NO default: `${<APP>_POSTGRES_PASSWORD:?...}`), plus a `db:` block in `sites.yaml` (`workers:` when there is no public domain, `sites:` with `domain:` and three nginx templates when public). App and migrate services depend on `recipes-db: service_healthy` and `db-password-sync: service_completed_successfully`; the app and bot wait for the migrate service.
+   - Every `${VAR:?}` needs one `VAR="${VAR:-placeholder-...}" \` line in the `Validate docker-compose` step of the infra `.github/workflows/deploy-vps.yml`, including `<APP>_IMAGE_TAG`. Secrets and passwords always use `:?` and never have a default, so a missing value fails the pipeline. Use `:-` defaults only for non-secret values. The placeholder lives only in CI.
+   - Add the variable names to the infra `.env.example`, with secrets and passwords empty. Real values go to the VPS `.env` by the user.
+   - A service in the same compose stack (for example `archive-backend`) is reachable on the default network; add `networks` only for a service outside the stack.
+   - Warn the user: `${VAR:?}` is checked for the whole file, so a missing value breaks `docker compose` for ALL apps. The VPS `.env` must hold every new required variable BEFORE the infra change is merged or pulled on the VPS.
 3. Set GitHub secrets by NAME only (D-36): `VPS_HOST`, `VPS_USER`, `VPS_PORT`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_WEB_FOLDERS_DIR`. Tell the user which names to create; never ask them to paste values into chat.
 4. Remote deploy script (template `<platform>/templates/github-actions/deploy-web.sh`): `flock`, validate sha format, pull, `up -d --no-deps <app services>`, health gate, rollback to the recorded previous tag on failure (D-38, D-39).
 5. Production secrets live in the VPS `.env` (mode 0600, owner deploy) and are required by compose with `${VAR:?}` (D-43).
@@ -40,7 +47,7 @@ Rules: `<platform>/standards/infrastructure.md`, `cicd.md`, `security.md`. Confi
 ## Validation
 ```
 <platform>/scripts/validate.sh <project>
-docker compose -f <infra compose> config -q    # in the infra repo
+docker compose --env-file <temp file with dummy values for every ${VAR:?}> config -q    # in the infra repo; never use the real .env; the CI placeholders must cover the same variables
 ```
 
 ## Hand-offs
