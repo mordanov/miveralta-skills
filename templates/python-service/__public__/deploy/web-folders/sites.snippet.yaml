@@ -1,6 +1,6 @@
 # Add to the `sites:` list in the infra sites.yaml.
 # The id is also the file prefix of the nginx templates.
-- id: __APP_SLUG__
+- id: __APP_NAME__  # kebab-case; the infra renders nginx/templates/<id>-*.conf.template
   priority: 100  # choose a free number; lower renders first
   cert_label: __APP_NAME__
   domain:  # [public]

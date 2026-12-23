@@ -7,7 +7,7 @@ Ask all unknown items in one message. Offer the default; accept "default" as an 
 | 1 | What type of app? | `python-service` (API/web service), `telegram-bot` | none, required | scaffold template |
 | 2 | App name? | kebab-case, for example `family-budget` | none, required | `--name` |
 | 3 | Target directory? | path | `./<name>` | scaffold target |
-| 4 | Deployment mode? | `shared VPS` (infra repo runs the image), `standalone` (own compose) | shared VPS | D-30; decides `vps-deployment` use |
+| 4 | Deployment mode? | `shared VPS` (infra repo runs the image), `standalone` (own compose) | shared VPS; decide from signals (see SKILL.md) and ask only if they conflict | D-30; decides `vps-deployment` and the deploy job |
 | 5 | Does it need PostgreSQL? | yes / no | no | `--db`, `postgres-integration` |
 | 6 | Is it public on HTTPS? If yes, which domain? | yes + domain / no | no | `--public --domain`, `nginx-integration` |
 | 7 | User-facing text in more than one language? | yes (list languages) / no | no | `internationalization` |

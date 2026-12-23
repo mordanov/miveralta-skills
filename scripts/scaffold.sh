@@ -78,7 +78,7 @@ copy_tree() { # copy_tree <srcdir> <dstdir>
     case "/$rel" in
       */__public__/*) [ "$PUBLIC" = 1 ] || continue; rel="${rel//__public__\//}" ;;
     esac
-    out="$dst/${rel//__APP_SLUG__/$SLUG}"
+    rel="${rel//__APP_SLUG__/$SLUG}"; out="$dst/${rel//__APP_NAME__/$NAME}"
     mkdir -p "$(dirname "$out")"
     cp -p "$f" "$out"
   done < <(find "$src" -type f ! -name '.DS_Store' ! -path '*/__pycache__/*' -print0)

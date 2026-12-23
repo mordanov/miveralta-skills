@@ -21,6 +21,7 @@ Rules: `<platform>/standards/infrastructure.md`, `cicd.md`, `security.md`. Confi
 ## Procedure
 1. Read `<platform>/config/infrastructure.yaml`. Use only names and paths from it.
 2. Prepare the infra-repo change as NEW files or NEW entries only (D-31): compose service block with `<APP>_` prefixed variables mapped to plain names (D-07), `<APP>_IMAGE_TAG` (D-38), optional migrate service (D-19), optional `sites.yaml` + nginx templates, optional database block (D-20). Source files are in the project's `deploy/web-folders/`.
+2a0. Naming: the `sites.yaml` `id` is kebab-case and the nginx template files are `<id>-http`, `<id>-http-redirect`, `<id>-https` with the same prefix (the infra `nginx/start.sh` builds file names from `id`). Choose `priority` as the next free number after the highest one in `sites.yaml`.
 2a. Apply the compose change to the infra repo when the user has it locally. Follow the infra repo's own `documentation/onboarding.md` (and read the other files in its `documentation/`) first; it is the owner of the procedure. The first deploy fails with `no such service: <app>-migrate` while the services are missing from the VPS `docker-compose.yaml`. Add only; never edit another app's lines:
    - Services go into the `services:` block with the real image owner (no `<owner>` placeholder). There is no placement rule.
    - Database: `<APP>_POSTGRES_DB/_USER/_PASSWORD` in BOTH `recipes-db` and `db-password-sync` environments (name and user may have `:-` defaults; the password has NO default: `${<APP>_POSTGRES_PASSWORD:?...}`), plus a `db:` block in `sites.yaml` (`workers:` when there is no public domain, `sites:` with `domain:` and three nginx templates when public). App and migrate services depend on `recipes-db: service_healthy` and `db-password-sync: service_completed_successfully`; the app and bot wait for the migrate service.
@@ -35,6 +36,8 @@ Rules: `<platform>/standards/infrastructure.md`, `cicd.md`, `security.md`. Confi
 7. Rollback: set `<APP>_IMAGE_TAG` to the previous recorded tag and `up -d --no-deps <app services>`.
 
 ## Decision points
+- Multi-service app: decide per compose service with `references/multi-service-apps.md`. Own database service: drop it (the shared cluster is used). One-shot migrate, workers and sidecars: keep, with the `<app>-` prefix. Static frontend: keep as its own service and route it in the nginx templates. Use ONE `<APP>_IMAGE_TAG` for all images built from the same commit.
+- Image owner: from `git remote get-url origin`. Use no `<owner>` placeholder in an applied change. If there is no remote, ask.
 - Database: needs the infra repo to create database and role first. Public: add the nginx change (see hand-offs). Neither is mandatory.
 - Running commands over SSH on the VPS: do it only when the user explicitly asks and tool permissions allow. Otherwise produce the commands and the diff for the user.
 

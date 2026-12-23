@@ -26,6 +26,20 @@ Ask in ONE batch, only what is unknown. Full list with defaults: `references/que
 
 Do not add a component that the answers did not ask for. Do not create microservices: one repository, one deployable app.
 
+## Deployment mode decision (do not skip, do not default to "no pipeline")
+Decide the mode from signals before you ask; ask only when the signals conflict or are absent (D-30).
+- **Shared VPS** when any signal is present: a hostname under the owner's domain (for example `*.miveralta.ru`), the words VPS, web-folders, deploy or production in the request or project `CLAUDE.md`, a GitHub remote owned by the platform owner, or sibling repositories that deploy to web-folders.
+- **Standalone** only when the user says so, or when there is no deploy target at all.
+- Authoring the pipeline (`ci-cd.yml`, `deploy-web.sh`) and the infra snippets (`deploy/web-folders/`) is writing files. It is NOT a deployment. Do it for every shared-VPS project, even if the project `CLAUDE.md` says to deploy only on request. Running a deploy, pushing, SSH, DNS or an infra-repo change still needs an explicit request.
+- Record the decided mode and its signals in `docs/decision-log.md`.
+
+## Existing repository (scaffold is not an option)
+`scaffold.sh` refuses a non-empty target. In that case it never runs, so the CI/CD files it would add are silently missing. Do this instead:
+1. Run `project-discovery` and note the deployment mode and the gaps.
+2. For shared VPS: apply `cicd-setup` and `vps-deployment` by hand, starting from the templates in `<platform>/templates/github-actions/` and `<platform>/templates/*/deploy/`.
+3. A multi-container app (own frontend, sidecar, one-shot jobs) follows the multi-image rules of `cicd-setup` and the multi-service rules of `vps-deployment` (each skill has its own reference file for them).
+4. Report any template file you did not apply and why.
+
 ## Procedure
 1. Collect answers. Confirm the target directory is empty or absent.
 2. Scaffold: `<platform>/scripts/scaffold.sh <python-service|telegram-bot> <target> --name <name> [--db] [--public --domain <domain>] [--python 3.12] [--description "<text>"]`.
@@ -43,7 +57,7 @@ Do not add a component that the answers did not ask for. Do not create microserv
 | PostgreSQL = yes | `postgres-integration` |
 | Docker/compose beyond template defaults | `docker-infrastructure` |
 | Public = yes | `nginx-integration` |
-| Shared VPS mode | `vps-deployment` (infra-repo change) and `cicd-setup` |
+| Shared VPS mode (decided from signals, see above) | `vps-deployment` (infra-repo change) and `cicd-setup`. Both are mandatory, not optional |
 | Standalone mode | `cicd-setup` with build and test jobs only; no deploy job unless asked |
 | Bot | `telegram-bot-development` |
 | i18n = yes | `internationalization` |

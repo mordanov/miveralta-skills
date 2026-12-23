@@ -23,6 +23,8 @@ Run read-only commands only (`ls`, `git ls-files`, `grep -l`, `head`). Do not op
 - No lock file, or Docker does not install from the lock (D-02).
 - Ruff or mypy configured but not run in CI (D-03).
 - Deploy workflow does not depend on test job (D-37).
+- Shared-VPS signals present (domain under the owner's domain, VPS or web-folders wording, owner remote) but no `.github/workflows/ci-cd.yml`, `.github/scripts/deploy-web.sh` or `deploy/web-folders/` (D-30, D-37). Report as High: the project was probably not scaffolded.
+- Several images or services but the workflow builds or deploys only one (D-38).
 - Migration command inside Docker `CMD` (D-19); startup DDL or `create_all` (D-17).
 - Image runs as root, `--reload` in CMD, secrets with default values in compose (D-24, D-26).
 - Secret-like files tracked by git (D-42).

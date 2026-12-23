@@ -39,6 +39,8 @@ Standards are under `<platform>/standards/`. D-xx are in `<platform>/research/de
 
 ## Deployment impact
 - [ ] Dockerfile rules: non-root, pinned base, healthcheck, no `--reload` (D-24, D-25).
+- [ ] Shared-VPS project has `ci-cd.yml`, `deploy-web.sh` and `deploy/web-folders/`. A missing pipeline is High (D-30, D-37).
+- [ ] Every image and service of the app is built and deployed, with one tag variable (D-38).
 - [ ] CI: deploy `needs` quality, test and build (D-37). Image tag `sha-` (D-38). Deploy script rules (D-39).
 - [ ] Infra change adds new entries only; no other app touched (D-31). `nginx -t` gate (D-33).
 - [ ] No `down -v` or prune of volumes (D-28).

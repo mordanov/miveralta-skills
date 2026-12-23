@@ -18,6 +18,9 @@ Mark each item done, skipped (with reason) or failed. Do not claim a check passe
 - [ ] `CLAUDE.md` filled: purpose, stack, real commands, structure, hard rules, standards links (D-66).
 - [ ] `.env.example` has names only. `.gitignore` has the secret patterns (D-42).
 - [ ] `.github/workflows/ci-cd.yml` present (D-37).
+- [ ] Deployment mode decided from signals and recorded in `docs/decision-log.md` (D-30).
+- [ ] Shared VPS: `.github/scripts/deploy-web.sh`, `deploy/web-folders/` (compose snippet, sites snippet, nginx templates when public) present. For an existing repository these were added by hand, because scaffold was not run.
+- [ ] Multi-image or multi-service app: one build matrix entry per image, one tag variable, every service in the deploy list.
 - [ ] Three docs exist in `docs/` (D-62).
 
 ## Hand-offs done (only for chosen components)

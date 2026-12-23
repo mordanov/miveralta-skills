@@ -18,8 +18,16 @@ Names and paths come from `<platform>/config/infrastructure.yaml`. Add only new 
 - [ ] Infra `.github/workflows/deploy-vps.yml`: one placeholder line per `${VAR:?}` (including `<APP>_IMAGE_TAG`).
 - [ ] `.env.example` in the infra repo lists the new names; the VPS `.env` has all `${VAR:?}` values before merge.
 - [ ] Optional database: `<app>` / `<app>_user`, variables `<APP>_POSTGRES_*`. Not superuser, no CREATEDB.
+- [ ] `sites.yaml` `id` is kebab-case and equals the template file prefix; `priority` is the next free number.
 - [ ] Optional public site: `sites.yaml` entry, templates `<id>-http`, `<id>-http-redirect`, `<id>-https`.
 - [ ] `<APP>_*` values added to the VPS `.env` by the user (mode 0600). Not by this skill, not in chat.
+
+## Multi-image or multi-service apps
+- [ ] Every compose service of the app is either in the infra change or deliberately dropped (own database service, dev-only services). The reason is in the project decision log.
+- [ ] All services use the one `<APP>_IMAGE_TAG`; service names carry the `<app>-` prefix and are unique in the shared stack.
+- [ ] The deploy command lists the services in start order: one-shot jobs, backends and sidecars, then the proxy target.
+- [ ] A sidecar without authentication is documented as reachable by other apps on the shared network.
+- [ ] Upstream names in nginx templates match the infra service names, not the local compose names.
 
 ## Before the first deploy
 - [ ] `docker compose config -q` passes in the infra repo (temporary env file with dummy values, not the real `.env`).
