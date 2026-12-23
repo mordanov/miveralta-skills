@@ -29,6 +29,10 @@ Names and paths come from `<platform>/config/infrastructure.yaml`. Add only new 
 - [ ] A sidecar without authentication is documented as reachable by other apps on the shared network.
 - [ ] Upstream names in nginx templates match the infra service names, not the local compose names.
 
+## Infra tests (run before you commit the infra change)
+- [ ] Run the infra repository tests (for web-folders: `python3 -m pytest tests/postgres-migration -q`). They hard-code the number of application databases (`PLAN target database count=N`). A new app with a `db:` block raises N by one: update the number in the same change.
+- [ ] Run the infra compose validation with the CI placeholder values (not the real `.env`). A typo in any service breaks `docker compose config` for the whole file.
+
 ## Before the first deploy
 - [ ] `docker compose config -q` passes in the infra repo (temporary env file with dummy values, not the real `.env`).
 - [ ] `nginx -t` passes (public apps).
